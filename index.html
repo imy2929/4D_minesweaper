@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>4D Minesweeper</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./style.css">
+<script src="https://cdn.palcade.ai/sdk/v2.5/palcade.js"></script>
+</head>
+<body>
+<div id="backdrop"></div>
+
+<section id="title" class="screen">
+  <div class="title-inner">
+    <div class="title-head">
+      <p class="eyebrow" data-i18n="eyebrow"></p>
+      <h1 id="logo"><span class="logo-4d">4D</span><span class="logo-text" data-i18n="logo"></span></h1>
+      <p class="tagline" data-i18n="tagline"></p>
+    </div>
+
+    <div class="howto">
+      <canvas id="demo" width="264" height="264" aria-hidden="true"></canvas>
+      <ul>
+        <li data-i18n="how1"></li>
+        <li data-i18n="how2"></li>
+        <li data-i18n="how3"></li>
+      </ul>
+    </div>
+
+    <div class="levels" role="radiogroup">
+      <button class="level" data-level="b" role="radio">
+        <span class="level-name" data-i18n="levelB"></span>
+        <span class="level-dim">3<sup>4</sup></span>
+        <span class="level-meta" data-i18n="levelBMeta"></span>
+        <span class="level-best" id="best-b"></span>
+      </button>
+      <button class="level" data-level="a" role="radio">
+        <span class="level-name" data-i18n="levelA"></span>
+        <span class="level-dim">4<sup>4</sup></span>
+        <span class="level-meta" data-i18n="levelAMeta"></span>
+        <span class="level-best" id="best-a"></span>
+      </button>
+    </div>
+
+    <div class="title-actions">
+      <button id="start" class="btn primary big" data-i18n="start"></button>
+      <p class="keys" data-i18n="keys"></p>
+    </div>
+
+    <div class="title-foot">
+      <button class="btn ghost" data-help data-i18n="help"></button>
+      <div class="lang" role="group">
+        <button data-lang="ja">日本語</button>
+        <button data-lang="en">English</button>
+      </div>
+      <button class="btn ghost mute-btn" data-mute></button>
+    </div>
+  </div>
+</section>
+
+<section id="game" class="screen" hidden>
+  <header id="hud">
+    <div class="stat"><span class="stat-label" data-i18n="hudMines"></span><span class="stat-value" id="hud-mines">0</span></div>
+    <div class="stat"><span class="stat-label" data-i18n="hudTime"></span><span class="stat-value" id="hud-time">0:00</span></div>
+    <div class="stat"><span class="stat-label" data-i18n="hudScore"></span><span class="stat-value" id="hud-score">0</span></div>
+    <div class="stat"><span class="stat-label" data-i18n="hudShield"></span><span class="stat-value shields" id="hud-shield"></span></div>
+    <div class="stat streak">
+      <span class="stat-label" data-i18n="hudStreak"></span>
+      <span class="stat-value"><span id="hud-mult">×1.0</span><span class="streak-bar"><i id="streak-fill"></i></span></span>
+    </div>
+    <div class="hud-buttons">
+      <button class="btn ghost" data-help data-i18n="help"></button>
+      <button class="btn ghost" id="pause-btn" data-i18n="pause"></button>
+    </div>
+  </header>
+
+  <aside id="tess-wrap">
+    <p class="navi-title" data-i18n="tessTitle"></p>
+    <canvas id="tess"></canvas>
+    <p class="tess-note" data-i18n="tessNote"></p>
+  </aside>
+
+  <div id="board-wrap"><canvas id="board"></canvas><div id="banner"></div></div>
+
+  <aside id="side">
+    <div id="navi">
+      <p class="navi-title" data-i18n="naviTitle"></p>
+      <p id="navi-msg"></p>
+      <p id="navi-info"></p>
+    </div>
+    <div class="tools">
+      <button class="btn accent" id="hint-btn"><span data-i18n="hint"></span><kbd>H</kbd></button>
+      <button class="btn probe" id="probe-btn"><span id="probe-label"></span><kbd>E</kbd></button>
+      <button class="btn" id="mode-btn"><span id="mode-label"></span><kbd>Q</kbd></button>
+      <button class="btn" id="remain-btn"><span id="remain-label"></span><kbd>R</kbd></button>
+    </div>
+    <ul class="legend">
+      <li data-i18n="legend1"></li>
+      <li data-i18n="legend2"></li>
+      <li data-i18n="legend3"></li>
+      <li data-i18n="legend4"></li>
+      <li data-i18n="legend5"></li>
+    </ul>
+  </aside>
+</section>
+
+<div id="tutorial" class="overlay" hidden>
+  <div class="panel tut-panel" role="dialog" aria-modal="true">
+    <p class="eyebrow" id="tut-step"></p>
+    <h2 id="tut-title"></h2>
+    <canvas id="tut-canvas" width="640" height="300"></canvas>
+    <ul id="tut-body"></ul>
+    <p id="tut-warn" hidden></p>
+    <div class="tut-actions">
+      <button class="btn" id="tut-back" data-i18n="tutBack"></button>
+      <span class="tut-dots" id="tut-dots"><i></i><i></i><i></i></span>
+      <button class="btn primary" id="tut-next"></button>
+    </div>
+  </div>
+</div>
+
+<div id="pause" class="overlay" hidden>
+  <div class="panel">
+    <h2 data-i18n="pausedTitle"></h2>
+    <p data-i18n="pausedBody"></p>
+    <button class="btn primary" id="resume" data-i18n="resume"></button>
+    <button class="btn" id="restart" data-i18n="restart"></button>
+    <button class="btn" id="quit" data-i18n="toTitle"></button>
+    <div class="panel-foot">
+      <div class="lang" role="group">
+        <button data-lang="ja">日本語</button>
+        <button data-lang="en">English</button>
+      </div>
+      <button class="btn ghost mute-btn" data-mute></button>
+    </div>
+  </div>
+</div>
+
+<div id="result" class="overlay" hidden>
+  <div class="panel result-panel">
+    <p class="eyebrow" id="result-level"></p>
+    <h2 id="result-title"></h2>
+    <div class="rank-row">
+      <div id="rank" class="rank"></div>
+      <div class="result-main">
+        <div><span data-i18n="hudTime"></span><b id="result-time"></b></div>
+        <div><span data-i18n="hudScore"></span><b id="result-score"></b></div>
+        <p id="result-best"></p>
+      </div>
+    </div>
+    <ul id="breakdown"></ul>
+    <div id="leader">
+      <p class="navi-title" data-i18n="leaderTitle"></p>
+      <ol id="leader-list"></ol>
+    </div>
+    <div class="result-actions">
+      <button class="btn primary" id="again" data-i18n="again"></button>
+      <button class="btn" id="peek" data-i18n="peek"></button>
+      <button class="btn" id="result-title-btn" data-i18n="toTitle"></button>
+    </div>
+  </div>
+</div>
+<button id="unpeek" class="btn primary" hidden data-i18n="unpeek"></button>
+
+<script type="module" src="./main.js"></script>
+</body>
+</html>
